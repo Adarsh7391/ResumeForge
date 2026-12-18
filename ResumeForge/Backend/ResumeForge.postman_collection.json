@@ -1,0 +1,138 @@
+{
+  "info": {
+    "name": "ResumeForge API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for Register, Login, and Resume CRUD operations. Import this collection and the accompanying environment to test the backend locally."
+  },
+  "item": [
+    {
+      "name": "Register User",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"Pass1234\",\n  \"confirmPassword\": \"Pass1234\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login User",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"Pass1234\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Extract the JWT token from the Set-Cookie header and store it as an environment variable",
+              "var cookieHeader = pm.response.headers.get('Set-Cookie');",
+              "if (cookieHeader) {",
+              "    var token = cookieHeader.split(';')[0]; // token=...",
+              "    pm.environment.set('authCookie', token);",
+              "    console.log('Auth cookie saved:', token);",
+              "} else {",
+              "    console.warn('No Set-Cookie header found');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "Upload Resume (PDF)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Cookie", "value": "{{authCookie}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/resumes/upload", "host": ["{{baseUrl}}"], "path": ["api", "resumes", "upload"] },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "resume",
+              "type": "file",
+              "src": "sample.pdf"
+            },
+            {
+              "key": "title",
+              "type": "text",
+              "value": "My Sample Resume"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List All Resumes",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Cookie", "value": "{{authCookie}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/resumes", "host": ["{{baseUrl}}"], "path": ["api", "resumes"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Resume By ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Cookie", "value": "{{authCookie}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/resumes/{{resumeId}}", "host": ["{{baseUrl}}"], "path": ["api", "resumes", "{{resumeId}}"] }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Resume",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Cookie", "value": "{{authCookie}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/resumes/{{resumeId}}", "host": ["{{baseUrl}}"], "path": ["api", "resumes", "{{resumeId}}"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated Resume Title\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Resume",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Cookie", "value": "{{authCookie}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/resumes/{{resumeId}}", "host": ["{{baseUrl}}"], "path": ["api", "resumes", "{{resumeId}}"] }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "authCookie", "value": "" },
+    { "key": "resumeId", "value": "" }
+  ]
+}

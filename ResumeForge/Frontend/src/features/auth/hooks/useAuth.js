@@ -1,0 +1,81 @@
+import { useContext, useEffect } from "react";
+import { AuthContext } from "../auth.context.js";
+import { login, register, logout, getMe } from "../services/auth.api";
+
+
+
+export const useAuth = () => {
+
+    const context = useContext(AuthContext)
+    const { user, setUser, loading, setLoading } = context
+
+
+    const handleLogin = async ({ email, password }) => {
+        setLoading(true)
+        try {
+            const data = await login({ email, password })
+            if (data && data.user) {
+                setUser(data.user)
+                return true
+            }
+            return false
+        } catch (err) {
+            console.error("Login hook error:", err)
+            throw err
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleRegister = async ({ username, email, password, confirmPassword }) => {
+        setLoading(true)
+        try {
+            const data = await register({ username, email, password, confirmPassword })
+            if (data && data.user) {
+                setUser(data.user)
+                return true
+            }
+            return false
+        } catch (err) {
+            console.error("Register hook error:", err)
+            throw err
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleLogout = async () => {
+        setLoading(true)
+        try {
+            await logout()
+            setUser(null)
+            return true
+        } catch (err) {
+            console.error("Logout hook error:", err)
+            throw err
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+
+        const getAndSetUser = async () => {
+            try {
+                const data = await getMe()
+                if (data && data.user) {
+                    setUser(data.user)
+                }
+            } catch {
+                console.log("Auth check: User is not authenticated")
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        getAndSetUser()
+
+    }, [setLoading, setUser])
+
+    return { user, loading, handleRegister, handleLogin, handleLogout }
+}
